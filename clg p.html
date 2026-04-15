@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Vibe-Log 🌿</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app">
+        <h1>🌿 Vibe-Log</h1>
+        <p class="subtitle">Capture your thoughts beautifully</p>
+
+        <div class="journal-box">
+            <input type="date" id="date">
+
+            <select id="mood">
+                <option>😊 Happy</option>
+                <option>😌 Calm</option>
+                <option>😔 Sad</option>
+                <option>😡 Angry</option>
+                <option>🤩 Excited</option>
+            </select>
+
+            <input type="text" id="tag" placeholder="Tag (e.g. study, work)">
+
+            <textarea id="entry" placeholder="Write your vibe..."></textarea>
+
+            <button onclick="saveEntry()">✨ Save Entry</button>
+        </div>
+
+        <div class="entries-section">
+            <h2>Your Vibes 💭</h2>
+            <div id="entries"></div>
+        </div>
+    </div>
+
+<script src="script.js"></script>
+</body>
+</html>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.app {
+    text-align: center;
+    padding: 20px;
+}
+
+.subtitle {
+    opacity: 0.8;
+}
+
+.journal-box {
+    backdrop-filter: blur(15px);
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 15px;
+    width: 320px;
+    margin: 20px auto;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+input, select, textarea {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+}
+
+textarea {
+    height: 100px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: #ff7eb3;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #ff4f9a;
+}
+
+.entries-section {
+    margin-top: 30px;
+}
+
+.entry-card {
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.15);
+    margin: 15px auto;
+    padding: 15px;
+    width: 320px;
+    border-radius: 15px;
+    text-align: left;
+    animation: fadeIn 0.5s ease;
+}
+
+.tag {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.delete-btn {
+    margin-top: 10px;
+    background: crimson;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+function saveEntry() {
+    let date = document.getElementById("date").value;
+    let mood = document.getElementById("mood").value;
+    let tag = document.getElementById("tag").value;
+    let text = document.getElementById("entry").value;
+
+    if (text === "") {
+        alert("Write something!");
+        return;
+    }
+
+    let entry = { date, mood, tag, text };
+
+    let entries = JSON.parse(localStorage.getItem("vibelog")) || [];
+    entries.unshift(entry);
+
+    localStorage.setItem("vibelog", JSON.stringify(entries));
+
+    document.getElementById("entry").value = "";
+    document.getElementById("tag").value = "";
+
+    displayEntries();
+}
+
+function displayEntries() {
+    let entries = JSON.parse(localStorage.getItem("vibelog")) || [];
+    let container = document.getElementById("entries");
+
+    container.innerHTML = "";
+
+    entries.forEach((e, index) => {
+        container.innerHTML += `
+            <div class="entry-card">
+                <h3>${e.mood} ${e.date}</h3>
+                <p class="tag">#${e.tag}</p>
+                <p>${e.text}</p>
+                <button class="delete-btn" onclick="deleteEntry(${index})">Delete</button>
+            </div>
+        `;
+    });
+}
+
+function deleteEntry(index) {
+    let entries = JSON.parse(localStorage.getItem("vibelog"));
+    entries.splice(index, 1);
+    localStorage.setItem("vibelog", JSON.stringify(entries));
+    displayEntries();
+}
+
+displayEntries();
